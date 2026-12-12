@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GitHub Trending",
+        "description": "Přidá tři sensory s trendy repozitáři na GitHubu za včerejšek, posledních 7 dní a posledních 30 dní. Účet ani token není potřeba.",
+        "data": {
+          "count": "Počet repozitářů v okně",
+          "interval_hours": "Interval aktualizace (hodiny)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "GitHub Trending už je nastavený."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavení GitHub Trending",
+        "data": {
+          "count": "Počet repozitářů v okně",
+          "interval_hours": "Interval aktualizace (hodiny)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "daily": {
+        "name": "Včera"
+      },
+      "weekly": {
+        "name": "7 dní"
+      },
+      "monthly": {
+        "name": "30 dní"
+      }
+    }
+  }
+}

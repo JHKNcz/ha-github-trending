@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GitHub Trending",
+        "description": "Adds three sensors with trending GitHub repositories for yesterday, the last 7 days and the last 30 days. No account or token needed.",
+        "data": {
+          "count": "Repositories per window",
+          "interval_hours": "Update interval (hours)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "GitHub Trending is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GitHub Trending options",
+        "data": {
+          "count": "Repositories per window",
+          "interval_hours": "Update interval (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "daily": {
+        "name": "Daily"
+      },
+      "weekly": {
+        "name": "Weekly"
+      },
+      "monthly": {
+        "name": "Monthly"
+      }
+    }
+  }
+}

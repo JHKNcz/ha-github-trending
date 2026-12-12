@@ -1,0 +1,18 @@
+{
+  "domain": "github_trending",
+  "name": "GitHub Trending",
+  "codeowners": [
+    "@JHKNcz"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/JHKNcz/ha-github-trending",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/JHKNcz/ha-github-trending/issues",
+  "requirements": [],
+  "version": "0.1.3"
+}
