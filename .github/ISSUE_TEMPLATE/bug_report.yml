@@ -19,7 +19,7 @@ body:
     attributes:
       label: Integration version
       description: Settings → Devices & services → GitHub Trending, or manifest.json
-      placeholder: "0.1.6"
+      placeholder: "0.1.7"
     validations:
       required: true
   - type: dropdown
