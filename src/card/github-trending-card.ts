@@ -215,6 +215,9 @@ export class GitHubTrendingCard extends LitElement {
     .stars {
       margin-left: 6px;
       white-space: nowrap;
+      color: #b8860b;
+      /* HA sets <meta name="color-scheme"> from the active theme */
+      color: light-dark(#a67c00, #f5c518);
     }
     .delta {
       margin-left: 6px;

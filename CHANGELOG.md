@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- Card: star counts are gold (`light-dark()` — darker gold on light themes,
+  bright gold on dark themes).
+
 ## 0.1.5
 
 - README screenshot: light and dark variants chosen with `prefers-color-scheme`.
