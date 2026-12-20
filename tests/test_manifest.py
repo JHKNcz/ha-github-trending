@@ -33,4 +33,6 @@ def test_manifest_is_valid_for_hassfest():
 def test_hacs_json_names_the_plugin_and_states_the_ha_floor():
     data = json.loads((ROOT / "hacs.json").read_text())
     assert data["name"] == "GitHub Trending"
-    assert data["homeassistant"]
+    # StaticPathConfig: 2024.7; DataUpdateCoordinator(config_entry=...): 2024.11;
+    # OptionsFlow.config_entry (used by the options flow): 2024.12
+    assert data["homeassistant"] == "2024.12.0"

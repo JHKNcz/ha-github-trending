@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4
+
+- Fix `hacs.json`: the minimum Home Assistant version is 2024.12.0, not 2024.6.0
+  (`StaticPathConfig` needs 2024.7, `DataUpdateCoordinator(config_entry=...)`
+  needs 2024.11, and `OptionsFlow.config_entry` used by the options flow needs
+  2024.12).
+- README: screenshot, badges, HACS custom repository as the primary install path.
+- GitHub issue templates and CONTRIBUTING.md.
+
 ## 0.1.3
 
 - Fix: the card's window switcher did nothing — the reactive properties were
