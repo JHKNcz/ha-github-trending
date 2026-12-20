@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- README screenshot: light and dark variants chosen with `prefers-color-scheme`.
+
 ## 0.1.4
 
 - Fix `hacs.json`: the minimum Home Assistant version is 2024.12.0, not 2024.6.0

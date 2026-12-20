@@ -12,7 +12,11 @@ days**, plus a card whose window switcher lives inside the card.
 
 No account, no token, no YAML required.
 
-![GitHub Trending card](assets/screenshot.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshot-light.png">
+  <img src="assets/screenshot-light.png" alt="GitHub Trending card">
+</picture>
 
 ## What you get
 
