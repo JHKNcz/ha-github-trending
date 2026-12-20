@@ -25,9 +25,11 @@ Only the HTTP requests above. They contain no user data — just the URL, the
 
 ## Reporting a vulnerability
 
-Open a private security advisory on GitHub
-(Repository → Security → Advisories) or a regular issue if the report is not
-sensitive. Please include the version (`manifest.json`) and what you observed.
+Open a regular issue on GitHub with a description of the problem — do not
+include sensitive details (tokens, personal entity ids, full logs) in a public
+issue. If the repository offers private vulnerability reporting
+(Security → Report a vulnerability), use that instead. Please include the
+integration version (`manifest.json`) and what you observed.
 
 ## Supported versions
 

@@ -1,10 +1,18 @@
 # GitHub Trending for Home Assistant
 
+[![Tests](https://github.com/JHKNcz/ha-github-trending/actions/workflows/tests.yml/badge.svg)](https://github.com/JHKNcz/ha-github-trending/actions/workflows/tests.yml)
+[![Validate](https://github.com/JHKNcz/ha-github-trending/actions/workflows/validate.yml/badge.svg)](https://github.com/JHKNcz/ha-github-trending/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/JHKNcz/ha-github-trending)](https://github.com/JHKNcz/ha-github-trending/releases)
+[![License: MIT](https://img.shields.io/github/license/JHKNcz/ha-github-trending)](LICENSE)
+![Home Assistant 2024.12+](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-blue)
+
 See what is hot on GitHub without leaving your dashboard: three sensors with the
 trending repositories of **yesterday**, the **last 7 days** and the **last 30
 days**, plus a card whose window switcher lives inside the card.
 
 No account, no token, no YAML required.
+
+![GitHub Trending card](assets/screenshot.png)
 
 ## What you get
 
@@ -26,6 +34,10 @@ No account, no token, no YAML required.
 2. Add `https://github.com/JHKNcz/ha-github-trending`, category **Integration**.
 3. Install **GitHub Trending**, then restart Home Assistant.
 4. **Settings → Devices & services → Add integration → GitHub Trending.**
+
+> **Home Assistant Marketplace:** the integration is pending inclusion in the
+> official Marketplace catalog. Until it is accepted there, use the HACS custom
+> repository above — it is the same code and updates.
 
 ### Manual
 
@@ -78,8 +90,8 @@ text) and is formatted by the card according to your language.
 
 ## Supported Home Assistant
 
-Home Assistant **2024.6** or newer (see `hacs.json`). Tested against the current
-release.
+Home Assistant **2024.12** or newer (see `hacs.json`). Tested on Home
+Assistant 2026.12.
 
 ## Troubleshooting
 
@@ -91,8 +103,12 @@ release.
   request. Check the log; a new release normally fixes it.
 - **Sensors show `stale: true`** — the last update failed and the sensor is
   showing the previous data.
+- **Marketplace does not list it yet** — the listing is pending; install through
+  the HACS custom repository instead.
 
 ## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 
 ```bash
 uv sync                     # Python tests (pytest-homeassistant-custom-component)
@@ -106,7 +122,8 @@ CI fails if it does not match `src/card`.
 
 ## Security
 
-No credentials, no telemetry; the only network calls go to `github.com/trending`. See [SECURITY.md](SECURITY.md).
+No credentials, no telemetry; the only network calls go to `github.com/trending`.
+See [SECURITY.md](SECURITY.md).
 
 ## License
 

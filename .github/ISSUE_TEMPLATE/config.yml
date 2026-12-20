@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security policy
+    url: https://github.com/JHKNcz/ha-github-trending/blob/main/SECURITY.md
+    about: How to report a security problem without exposing sensitive details.
+  - name: Installation and troubleshooting
+    url: https://github.com/JHKNcz/ha-github-trending#troubleshooting
+    about: Check the README first.
