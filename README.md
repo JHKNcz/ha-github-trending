@@ -14,8 +14,7 @@ No account, no token, no YAML required.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/screenshot-light.png">
-  <img src="assets/screenshot-light.png" alt="GitHub Trending card">
+  <img src="assets/screenshot-light.png" alt="GitHub Trending card listing ten repositories with star counts, daily deltas and languages">
 </picture>
 
 ## What you get

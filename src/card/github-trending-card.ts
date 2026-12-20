@@ -215,9 +215,10 @@ export class GitHubTrendingCard extends LitElement {
     .stars {
       margin-left: 6px;
       white-space: nowrap;
-      color: #b8860b;
-      /* HA sets <meta name="color-scheme"> from the active theme */
-      color: light-dark(#a67c00, #f5c518);
+      color: #96700a;
+      /* HA sets <meta name="color-scheme"> from the active theme; a custom
+         theme can override the gold with --github-trending-star-color */
+      color: var(--github-trending-star-color, light-dark(#96700a, #f5c518));
     }
     .delta {
       margin-left: 6px;

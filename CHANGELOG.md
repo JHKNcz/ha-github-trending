@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.7
+
+- Card: star gold now passes WCAG AA on light themes (`#96700a`) and stays
+  bright on dark themes (`#f5c518`); a custom theme can override it with
+  `--github-trending-star-color`. Screenshots now use the English locale.
+
 ## 0.1.6
 
 - Card: star counts are gold (`light-dark()` — darker gold on light themes,
