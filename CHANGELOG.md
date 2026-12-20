@@ -3,7 +3,7 @@
 ## 0.1.6
 
 - Card: star counts are gold (`light-dark()` — darker gold on light themes,
-  bright gold on dark themes).
+  bright gold on dark themes); README screenshots regenerated for both themes.
 
 ## 0.1.5
 
