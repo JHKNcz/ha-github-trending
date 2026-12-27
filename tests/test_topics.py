@@ -1,5 +1,7 @@
 """GitHub Search helper, batched topic lookup and in-memory cache."""
 
+import time
+
 import pytest
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
@@ -118,3 +120,38 @@ def test_cache_evicts_oldest_beyond_max_entries():
         and cache.get("a/2") == ["y"]
         and cache.get("a/3") == ["z"]
     )
+
+
+async def test_rate_limit_error_and_gate(hass, aioclient_mock):
+    url = github_api.search_url({"q": "x"})
+    reset = str(int(time.time()) + 60)
+    aioclient_mock.get(
+        url,
+        status=403,
+        headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset},
+    )
+    with pytest.raises(github_api.GitHubSearchError) as exc:
+        await github_api.search_repositories(hass, {"q": "x"})
+    assert "rate limit" in str(exc.value).lower()
+    assert "token" in str(exc.value).lower()
+    assert exc.value.retry_after and exc.value.retry_after > 0
+    calls = len(aioclient_mock.mock_calls)
+    with pytest.raises(github_api.GitHubSearchError) as gated:
+        await github_api.search_repositories(hass, {"q": "y"})
+    assert "rate limit" in str(gated.value).lower()
+    assert len(aioclient_mock.mock_calls) == calls
+
+
+async def test_rate_limited_token_does_not_retry_anonymously(hass, aioclient_mock):
+    url = github_api.search_url({"q": "x"})
+    reset = str(int(time.time()) + 60)
+    aioclient_mock.get(
+        url,
+        status=403,
+        headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset},
+    )
+    with pytest.raises(github_api.GitHubSearchError) as exc:
+        await github_api.search_repositories(hass, {"q": "x"}, token="test-token")
+    assert "rate limit" in str(exc.value).lower()
+    assert "token" not in str(exc.value).lower()
+    assert len(aioclient_mock.mock_calls) == 1

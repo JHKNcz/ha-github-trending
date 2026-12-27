@@ -163,7 +163,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 call.data.get("count"),
             )
         except GitHubSearchError as err:
-            raise HomeAssistantError(f"GitHub search failed: {err}") from err
+            raise HomeAssistantError(str(err)) from err
 
     hass.services.async_register(
         DOMAIN,

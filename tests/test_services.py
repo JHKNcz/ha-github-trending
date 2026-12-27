@@ -1,5 +1,7 @@
 """Tests for the github_trending.search_topic service."""
 
+import time
+
 import pytest
 import voluptuous as vol
 from homeassistant.exceptions import HomeAssistantError
@@ -73,3 +75,36 @@ def test_normalisation():
     assert sv.normalize_topic("  #Home Assistant ") == "home-assistant"
     assert sv.normalize_topic("ai--agents!") == "ai-agents"
     assert sv.is_valid_topic("!!!") is False and sv.is_valid_topic("ai") is True
+
+
+async def test_rate_limit_returns_clean_message_and_gates(
+    hass, aioclient_mock, setup_integration
+):
+    url = sv.topic_search_url("radar", "monthly", 10)
+    reset = str(int(time.time()) + 60)
+    aioclient_mock.get(
+        url,
+        status=403,
+        headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset},
+    )
+    with pytest.raises(HomeAssistantError) as exc:
+        await hass.services.async_call(
+            DOMAIN,
+            "search_topic",
+            {"topic": "radar", "window": "monthly"},
+            blocking=True,
+            return_response=True,
+        )
+    msg = str(exc.value)
+    assert "rate limit" in msg.lower()
+    assert "GitHub search failed:" not in msg
+    calls = len(aioclient_mock.mock_calls)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN,
+            "search_topic",
+            {"topic": "lidar", "window": "monthly"},
+            blocking=True,
+            return_response=True,
+        )
+    assert len(aioclient_mock.mock_calls) == calls
