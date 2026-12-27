@@ -13,9 +13,13 @@
   7 days. Topic lookup failures are non-fatal and never break the trending
   windows.
 - New service `github_trending.search_topic` with `topic`, `window` (default
-  `daily`) and `count` (1–25): widens daily → weekly → monthly when empty,
-  caches results for 15 minutes in memory, and returns
+  `daily`) and `count` (1–25): searches `topic:<topic> pushed:>=<window>`
+  sorted by stars (recently active repositories), widens daily → weekly →
+  monthly when empty, caches results for 15 minutes in memory, and returns
   `{repos, window_used, updated}`.
+- Card: shows `Searching GitHub…` during the input debounce pause instead of
+  a false "No repositories match"; rate-limit responses show a friendly retry
+  time and pause further searches until the reset.
 - Options: optional GitHub token raises GitHub Search rate limits (anonymous
   10 requests/min, token 30 requests/min); on 401/403 the token is retried
   anonymously once and never logged.

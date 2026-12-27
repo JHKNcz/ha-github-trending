@@ -89,21 +89,25 @@ The card has a topic filter above the repository list:
 
 - **Chips** — `AI` (`ai`) and `Home Assistant` (`home-assistant`) presets come
   first, followed by up to 8 of the most frequent topics in the current
-  window. Click a chip to toggle the filter.
-- **Free-text input** — typing filters after a 400 ms pause. The text is
+  window (presets are not repeated there). Click a chip to toggle the filter.
+- **Free-text input** — the local list filters immediately; the fallback
+  search waits for a 400 ms pause in typing. While the pause is armed and
+  while the search runs, the card shows `Searching GitHub…`. The text is
   normalized to a lowercase hyphenated topic (`#AI` → `ai`,
   `home assistant` → `home-assistant`, `ai_agents` → `ai-agents`); input that
   normalizes to an invalid topic shows `Invalid topic` and makes no request.
   An empty input shows the normal window list.
 - **Local matching** — a repository matches when one of its `topics` equals
-  the filter or starts with `q-` (for example `ai` matches `ai` and
-  `ai-agents`).
+  the filter or starts with the filter followed by `-` (case-insensitive;
+  for example `ai` matches `ai` and `ai-agents`).
 - **Narrow-topic fallback** — when fewer than 3 repositories match locally,
   the card calls the `github_trending.search_topic` service for the current
   window and merges the results with the local matches (capped at the card's
-  `count`). The service widens daily → weekly → monthly when a search comes
-  back empty and caches results in memory for 15 minutes. The card keeps no
-  result cache and drops stale responses when you type or switch windows.
+  `count`). The service searches `topic:<topic> pushed:>=<window>` sorted by
+  stars — repositories active in the last day / 7 days / 30 days — widens
+  daily → weekly → monthly when a search comes back empty, and caches results
+  in memory for 15 minutes. The card keeps no result cache and drops stale
+  responses when you type or switch windows.
 
 The service can also be called from automations or scripts:
 
@@ -124,7 +128,8 @@ the schema, and a GitHub failure raises an error.
 GitHub Search rate limits apply: **10 requests/min anonymous** and **30
 requests/min with a configured token**. Topic lookups are batched and cached
 for 7 days, and topic search results are cached for 15 minutes, so normal use
-stays well below the limits.
+stays well below the limits. When GitHub does report a rate limit, further
+searches wait for the reset and the card says how many seconds to wait.
 
 ## How it works
 
@@ -162,8 +167,9 @@ Assistant 2026.12.
   showing the previous data.
 - **Marketplace does not list it yet** — the listing is pending; install through
   the HACS custom repository instead.
-- **Topic search fails or says rate limited** — add a GitHub token under
-  Configure; anonymous GitHub Search allows 10 requests/min.
+- **Topic search says "rate limit reached"** — wait for the number of seconds
+  shown, or add a GitHub token under Configure; anonymous GitHub Search allows
+  10 requests/min, a token 30 requests/min.
 
 ## Development
 
