@@ -350,7 +350,9 @@ export class GitHubTrendingCard extends LitElement {
     const key = this._key();
     const searchFor = this._search && this._search.key === key ? this._search : null;
     const loading = searchFor?.status === "loading";
-    const searching = loading
+    const pending = active && local.length < 3 && this._debounce !== undefined;
+    const showSearching = loading || pending;
+    const searching = showSearching
       ? html`<p class="hint">Searching GitHub…</p>`
       : nothing;
     const searchRepos = searchFor?.status === "ready" ? searchFor.repos : [];
@@ -363,7 +365,7 @@ export class GitHubTrendingCard extends LitElement {
         ? html`<p class="stale">Search failed: ${searchFor.message}</p>`
         : nothing;
     const merged = dedupeByRepo([...local, ...searchRepos]).slice(0, count);
-    if (!merged.length && !loading && searchFor?.status !== "error") {
+    if (!merged.length && !showSearching && searchFor?.status !== "error") {
       return html`${filterBar}${stale}<p class="hint">
         No repositories match the topic filter “${this._filter.raw}”.
         <button class="clear" @click=${this._clearFilter}>clear</button>

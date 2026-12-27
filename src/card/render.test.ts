@@ -213,6 +213,36 @@ describe("github-trending-card", () => {
     expect(callService).toHaveBeenCalledTimes(1);
   });
 
+  it("shows searching instead of no-match during the debounce pause", async () => {
+    vi.useFakeTimers();
+    const { card, callService } = await mount();
+    typeInto(card, "home-assistant");
+    await settle(card);
+
+    expect(card.shadowRoot.textContent).toContain("Searching GitHub…");
+    expect(card.shadowRoot.textContent).not.toContain("No repositories match");
+    expect(callService).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(400);
+    await settle(card);
+    expect(callService).toHaveBeenCalledTimes(1);
+    expect(card.shadowRoot.textContent).not.toContain("Searching GitHub…");
+    expect(card.shadowRoot.textContent).toContain("ha/x");
+  });
+
+  it("keeps local matches and shows searching hint during the debounce pause", async () => {
+    vi.useFakeTimers();
+    const { card, callService } = await mount();
+    typeInto(card, "go");
+    await settle(card);
+
+    expect(card.shadowRoot.textContent).toContain("owner/go-1");
+    expect(card.shadowRoot.textContent).toContain("Searching GitHub…");
+    await vi.advanceTimersByTimeAsync(400);
+    await settle(card);
+    expect(callService).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps raw input text while typing", async () => {
     vi.useFakeTimers();
     const { card } = await mount();
