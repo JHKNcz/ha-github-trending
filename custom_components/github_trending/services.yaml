@@ -1,0 +1,30 @@
+search_topic:
+  name: Search repositories by topic
+  description: Search GitHub for repositories with a topic, widening the time window when needed.
+  fields:
+    topic:
+      name: Topic
+      description: Topic to search for; normalized to lowercase hyphenated form.
+      required: true
+      example: home-assistant
+      selector:
+        text:
+    window:
+      name: Window
+      description: Time window to search; widens automatically when empty.
+      required: false
+      default: daily
+      selector:
+        select:
+          options:
+            - daily
+            - weekly
+            - monthly
+    count:
+      name: Count
+      description: Maximum number of repositories to return (1-25).
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 25

@@ -4,6 +4,8 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 
+from custom_components.github_trending.const import DOMAIN
+
 CARD = "github-trending-card"
 
 
@@ -14,6 +16,7 @@ def _card_urls(hass) -> list[str]:
 async def test_registers_the_card_resource(hass, setup_integration):
     assert len(_card_urls(hass)) == 1
     assert "?v=" in _card_urls(hass)[0]
+    assert hass.services.has_service(DOMAIN, "search_topic")
 
 
 async def test_reload_does_not_duplicate_the_resource(hass, setup_integration):
@@ -21,6 +24,7 @@ async def test_reload_does_not_duplicate_the_resource(hass, setup_integration):
     await hass.async_block_till_done()
 
     assert len(_card_urls(hass)) == 1
+    assert hass.services.has_service(DOMAIN, "search_topic")
 
 
 async def test_unload_removes_entities(hass, setup_integration):
@@ -30,6 +34,7 @@ async def test_unload_removes_entities(hass, setup_integration):
     state = hass.states.get("sensor.github_trending_daily")
     # HA may leave a restored placeholder behind; it must not carry data.
     assert state is None or state.state == STATE_UNAVAILABLE
+    assert not hass.services.has_service(DOMAIN, "search_topic")
 
 
 async def test_remove_entry_unregisters_the_resource(hass, setup_integration):
@@ -37,3 +42,4 @@ async def test_remove_entry_unregisters_the_resource(hass, setup_integration):
     await hass.async_block_till_done()
 
     assert _card_urls(hass) == []
+    assert not hass.services.has_service(DOMAIN, "search_topic")

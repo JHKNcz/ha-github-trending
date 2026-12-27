@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN, VERSION
 from .coordinator import GitHubTrendingCoordinator
+from .services import async_setup_services, async_unload_services
 
 PLATFORMS = ["sensor"]
 
@@ -46,6 +47,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = GitHubTrendingCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    hass.data.setdefault(DOMAIN, {})
+    await async_setup_services(hass)
     await _async_register_frontend(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -53,11 +56,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await async_unload_services(hass)
+    return unloaded
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Drop the frontend resource when the integration is removed."""
+    """Drop the service and frontend resource when the integration is removed."""
+    await async_unload_services(hass)
     if CARD_URL in hass.data.get(DATA_EXTRA_MODULE_URL, set()):
         remove_extra_js_url(hass, CARD_URL)
     hass.data.pop(DATA_FRONTEND_REGISTERED, None)

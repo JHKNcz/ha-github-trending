@@ -28,7 +28,7 @@ def _text(fragment: str) -> str:
     return re.sub(r"\s+", " ", TAG.sub(" ", fragment)).strip()
 
 
-def _clip(text: str, limit: int) -> str:
+def clip_text(text: str, limit: int) -> str:
     """Cut at a word boundary so the card never shows half a word."""
     if len(text) <= limit:
         return text
@@ -58,7 +58,7 @@ def _parse_article(article: str) -> dict:
         "stars": int(count_match.group(1).replace(",", "")),
         "today": int(today.group(1).replace(",", "")) if today else None,
         "lang": lang.group(1).strip() if lang else None,
-        "desc": _clip(_text(desc.group(1)), MAX_DESC) if desc else None,
+        "desc": clip_text(_text(desc.group(1)), MAX_DESC) if desc else None,
     }
 
 
