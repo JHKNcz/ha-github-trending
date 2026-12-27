@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0
+
+- Card: topic filter with chips (`AI` and `Home Assistant` presets, then up to
+  8 most frequent topics in the current window) and a free-text input with
+  400 ms debounce; matches exact topics or `q-` prefixes locally from the new
+  `topics` attribute.
+- Card: when fewer than 3 repositories match locally, it calls the new
+  `github_trending.search_topic` service and shows the merged results.
+- Sensors: every repository in the `repos` attribute now carries `topics`
+  (up to 10), fetched in batches from GitHub Search and cached in memory for
+  7 days. Topic lookup failures are non-fatal and never break the trending
+  windows.
+- New service `github_trending.search_topic` with `topic`, `window` (default
+  `daily`) and `count` (1–25): widens daily → weekly → monthly when empty,
+  caches results for 15 minutes in memory, and returns
+  `{repos, window_used, updated}`.
+- Options: optional GitHub token raises GitHub Search rate limits (anonymous
+  10 requests/min, token 30 requests/min); on 401/403 the token is retried
+  anonymously once and never logged.
+
 ## 0.1.7
 
 - Card: star gold now passes WCAG AA on light themes (`#96700a`) and stays

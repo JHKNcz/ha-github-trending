@@ -10,7 +10,8 @@ See what is hot on GitHub without leaving your dashboard: three sensors with the
 trending repositories of **yesterday**, the **last 7 days** and the **last 30
 days**, plus a card whose window switcher lives inside the card.
 
-No account, no token, no YAML required.
+No account required; an optional GitHub token only raises GitHub API rate
+limits. No YAML required.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
@@ -25,7 +26,8 @@ No account, no token, no YAML required.
   - `sensor.github_trending_monthly` — trending over the last 30 days
 - Each sensor's state is the top repository of its window (`owner/name`); the
   full list is in the `repos` attribute, together with `updated`, `count`,
-  `stale` and `error`.
+  `stale` and `error`. Every repository in `repos` also carries `topics` (up
+  to 10 GitHub topic names) for the card's topic filter.
 - A Lovelace card **GitHub Trending Card** that is installed together with the
   integration.
 
@@ -75,13 +77,65 @@ Configure**:
 
 - **Repositories per window** — 1 to 25 (default 10).
 - **Update interval (hours)** — 1 to 24 (default 6).
+- **GitHub token (optional)** — raises GitHub API rate limits (10 requests/min
+  anonymous, 30 requests/min with a token). It is stored in the config entry,
+  sent only to `api.github.com`, and never logged. Leave it empty for
+  anonymous access; if GitHub rejects the token (401/403), the integration
+  retries anonymously once.
+
+## Topic filter
+
+The card has a topic filter above the repository list:
+
+- **Chips** — `AI` (`ai`) and `Home Assistant` (`home-assistant`) presets come
+  first, followed by up to 8 of the most frequent topics in the current
+  window. Click a chip to toggle the filter.
+- **Free-text input** — typing filters after a 400 ms pause. The text is
+  normalized to a lowercase hyphenated topic (`#AI` → `ai`,
+  `home assistant` → `home-assistant`, `ai_agents` → `ai-agents`); input that
+  normalizes to an invalid topic shows `Invalid topic` and makes no request.
+  An empty input shows the normal window list.
+- **Local matching** — a repository matches when one of its `topics` equals
+  the filter or starts with `q-` (for example `ai` matches `ai` and
+  `ai-agents`).
+- **Narrow-topic fallback** — when fewer than 3 repositories match locally,
+  the card calls the `github_trending.search_topic` service for the current
+  window and merges the results with the local matches (capped at the card's
+  `count`). The service widens daily → weekly → monthly when a search comes
+  back empty and caches results in memory for 15 minutes. The card keeps no
+  result cache and drops stale responses when you type or switch windows.
+
+The service can also be called from automations or scripts:
+
+```yaml
+action: github_trending.search_topic
+data:
+  topic: ai
+  window: weekly
+  count: 10
+response_variable: result
+```
+
+`topic` is required; `window` is `daily` (default), `weekly` or `monthly`;
+`count` is 1–25 (default: your configured repositories per window). The
+response is `{repos, window_used, updated}`. An invalid topic is rejected by
+the schema, and a GitHub failure raises an error.
+
+GitHub Search rate limits apply: **10 requests/min anonymous** and **30
+requests/min with a configured token**. Topic lookups are batched and cached
+for 7 days, and topic search results are cached for 15 minutes, so normal use
+stays well below the limits.
 
 ## How it works
 
 GitHub has no official trending API, so the integration reads the public page
 `github.com/trending?since=daily|weekly|monthly` — three requests per update,
-with an honest `User-Agent` identifying the integration. Nothing is sent
-anywhere else and no credentials are involved.
+with an honest `User-Agent` identifying the integration. Repository topics
+come from the GitHub Search API (`api.github.com/search/repositories`), fetched
+in batches per update and cached in memory for 7 days (up to 500 repositories);
+failed batches are skipped, leaving `topics: []` without affecting the
+trending windows. The only other network calls are on-demand topic searches
+from the card. An optional GitHub token is sent only to `api.github.com`.
 
 Because this is scraped HTML, the integration fails loudly instead of showing
 wrong numbers: if GitHub changes its markup, the affected window reports an
@@ -108,6 +162,8 @@ Assistant 2026.12.
   showing the previous data.
 - **Marketplace does not list it yet** — the listing is pending; install through
   the HACS custom repository instead.
+- **Topic search fails or says rate limited** — add a GitHub token under
+  Configure; anonymous GitHub Search allows 10 requests/min.
 
 ## Development
 
@@ -125,8 +181,9 @@ CI fails if it does not match `src/card`.
 
 ## Security
 
-No credentials, no telemetry; the only network calls go to `github.com/trending`.
-See [SECURITY.md](SECURITY.md).
+No account or telemetry is required. Network calls go only to `github.com`
+(trending pages) and `api.github.com` (GitHub Search); an optional token is
+sent only to `api.github.com` and never logged. See [SECURITY.md](SECURITY.md).
 
 ## License
 

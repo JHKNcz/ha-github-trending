@@ -37,6 +37,9 @@ by hand — change `src/card/` and run `npm run build`.
 - `custom_components/github_trending/` — the integration
   - `parser.py` — pure HTML parsing (no network, no Home Assistant imports)
   - `fetcher.py` — HTTP fetching of the three trending pages
+  - `github_api.py` — shared GitHub Search API client (timeout, User-Agent, optional token)
+  - `topics.py` — batched repository topic lookups and in-memory topic cache
+  - `services.py` — `github_trending.search_topic` service and result cache
   - `coordinator.py` — polling and per-window error / stale state
   - `sensor.py` — the three sensors
   - `config_flow.py` — setup and options flow
