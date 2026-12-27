@@ -11,6 +11,7 @@ WINDOWS = ("daily", "weekly", "monthly")
 
 CONF_COUNT = "count"
 CONF_INTERVAL_HOURS = "interval_hours"
+CONF_GITHUB_TOKEN = "github_token"
 
 DEFAULT_COUNT = 10
 DEFAULT_INTERVAL_HOURS = 6

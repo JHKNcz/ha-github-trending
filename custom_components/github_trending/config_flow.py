@@ -12,9 +12,15 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .const import (
     CONF_COUNT,
+    CONF_GITHUB_TOKEN,
     CONF_INTERVAL_HOURS,
     DEFAULT_COUNT,
     DEFAULT_INTERVAL_HOURS,
@@ -36,6 +42,19 @@ def _schema(current: dict[str, Any] | None = None) -> vol.Schema:
             ): vol.All(vol.Coerce(int), vol.Range(min=1, max=24)),
         }
     )
+
+
+def _options_schema(current: dict[str, Any] | None = None) -> vol.Schema:
+    """Build the options form: settings plus an optional GitHub token."""
+    current = current or {}
+    schema = dict(_schema(current).schema)
+    schema[
+        vol.Optional(
+            CONF_GITHUB_TOKEN,
+            description={"suggested_value": current.get(CONF_GITHUB_TOKEN, "")},
+        )
+    ] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+    return vol.Schema(schema)
 
 
 class GitHubTrendingConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -70,4 +89,6 @@ class GitHubTrendingOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(data=user_input)
         current = {**self.config_entry.data, **self.config_entry.options}
-        return self.async_show_form(step_id="init", data_schema=_schema(current))
+        return self.async_show_form(
+            step_id="init", data_schema=_options_schema(current)
+        )

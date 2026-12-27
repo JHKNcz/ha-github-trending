@@ -20,7 +20,8 @@
         "title": "GitHub Trending options",
         "data": {
           "count": "Repositories per window",
-          "interval_hours": "Update interval (hours)"
+          "interval_hours": "Update interval (hours)",
+          "github_token": "GitHub token (optional)"
         }
       }
     }

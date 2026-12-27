@@ -5,6 +5,7 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.github_trending import github_api, topics
 from custom_components.github_trending.const import (
     CONF_COUNT,
     CONF_INTERVAL_HOURS,
@@ -57,10 +58,31 @@ def make_page():
 
 
 @pytest.fixture
-async def setup_integration(hass, aioclient_mock, make_page):
+def mock_topics_search(aioclient_mock):
+    """Register GitHub Search responses for batched topic lookups."""
+
+    def _register(names, mapping=None):
+        mapping = mapping or {}
+        for batch in topics.batch_names(names):
+            items = [{"full_name": n, "topics": mapping.get(n, [])} for n in batch]
+            aioclient_mock.get(
+                github_api.search_url(
+                    {"q": topics.build_query(batch), "per_page": "100"}
+                ),
+                json={"items": items},
+            )
+
+    return _register
+
+
+@pytest.fixture
+async def setup_integration(hass, aioclient_mock, make_page, mock_topics_search):
     """Set up the integration with all three windows mocked."""
     for since in WINDOWS:
         aioclient_mock.get(URL.format(since), text=make_page())
+    mock_topics_search(
+        [f"owner/repo{i}" for i in range(10)], {"owner/repo0": ["ai"]}
+    )
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=DOMAIN,

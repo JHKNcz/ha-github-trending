@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     CONF_COUNT,
+    CONF_GITHUB_TOKEN,
     CONF_INTERVAL_HOURS,
     DEFAULT_COUNT,
     DEFAULT_INTERVAL_HOURS,
@@ -20,6 +21,7 @@ from .const import (
     WINDOWS,
 )
 from .fetcher import fetch_window
+from .topics import TopicCache, fetch_topics
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +43,8 @@ class GitHubTrendingCoordinator(DataUpdateCoordinator[dict[str, WindowData]]):
         """Set up the coordinator from the entry's options."""
         options = {**entry.data, **entry.options}
         self.count = int(options.get(CONF_COUNT, DEFAULT_COUNT))
+        self.token: str | None = options.get(CONF_GITHUB_TOKEN) or None
+        self._topics = TopicCache()
         interval = int(options.get(CONF_INTERVAL_HOURS, DEFAULT_INTERVAL_HOURS))
         super().__init__(
             hass,
@@ -76,4 +80,22 @@ class GitHubTrendingCoordinator(DataUpdateCoordinator[dict[str, WindowData]]):
             raise UpdateFailed(
                 "; ".join(w.error for w in data.values() if w.error) or "no data"
             )
+        await self._async_attach_topics(data)
         return data
+
+    async def _async_attach_topics(self, data: dict[str, WindowData]) -> None:
+        """Attach cached or freshly fetched topics to every repo item."""
+        for window in data.values():
+            for repo in window.repos:
+                repo.setdefault("topics", [])
+        names = list(
+            dict.fromkeys(
+                repo["repo"] for window in data.values() for repo in window.repos
+            )
+        )
+        missing = [name for name in names if self._topics.get(name) is None]
+        if missing:
+            self._topics.put(await fetch_topics(self.hass, missing, self.token))
+        for window in data.values():
+            for repo in window.repos:
+                repo["topics"] = self._topics.get(repo["repo"]) or []

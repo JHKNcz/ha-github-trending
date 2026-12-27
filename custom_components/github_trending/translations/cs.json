@@ -20,7 +20,8 @@
         "title": "Nastavení GitHub Trending",
         "data": {
           "count": "Počet repozitářů v okně",
-          "interval_hours": "Interval aktualizace (hodiny)"
+          "interval_hours": "Interval aktualizace (hodiny)",
+          "github_token": "GitHub token (volitelný)"
         }
       }
     }

@@ -30,11 +30,12 @@ async def test_state_is_top_repo_and_attributes_carry_the_list(
     assert state.attributes["stale"] is False
     assert state.attributes["repos"][0]["stars"] == 1000
     assert state.attributes["repos"][0]["today"] == 42
+    assert state.attributes["repos"][0]["topics"] == ["ai"]
     assert state.attributes["updated"]
 
 
 async def test_attributes_stay_under_recorder_limits(
-    hass, aioclient_mock, make_page
+    hass, aioclient_mock, make_page, mock_topics_search
 ):
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -47,6 +48,11 @@ async def test_attributes_stay_under_recorder_limits(
         aioclient_mock.get(
             URL_FMT.format(since), text=make_page(count=25, desc="x" * 400)
         )
+    mapping = {
+        f"owner/repo{i}": [f"topic-number-{j:02d}xxxx" for j in range(10)]
+        for i in range(25)
+    }
+    mock_topics_search([f"owner/repo{i}" for i in range(25)], mapping)
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=DOMAIN,
@@ -64,7 +70,9 @@ async def test_attributes_stay_under_recorder_limits(
 URL_FMT = "https://github.com/trending?since={}"
 
 
-async def test_options_change_applies_after_reload(hass, setup_integration):
+async def test_options_change_applies_after_reload(
+    hass, setup_integration, mock_topics_search
+):
     from datetime import timedelta
 
     from custom_components.github_trending.const import (
@@ -74,6 +82,7 @@ async def test_options_change_applies_after_reload(hass, setup_integration):
 
     assert setup_integration.runtime_data.update_interval == timedelta(hours=6)
 
+    mock_topics_search([f"owner/repo{i}" for i in range(3)])
     hass.config_entries.async_update_entry(
         setup_integration, options={CONF_COUNT: 3, CONF_INTERVAL_HOURS: 1}
     )
