@@ -159,8 +159,11 @@ export class GitHubTrendingCard extends LitElement {
   }
 
   private async _evaluate(force = false): Promise<void> {
+    if (!force && this._debounce !== undefined) {
+      return;
+    }
     const state = this._state();
-    if (!state) {
+    if (!state || state.state === "unavailable" || state.state === "unknown") {
       return;
     }
     const topic = this._filter.topic;
@@ -173,6 +176,7 @@ export class GitHubTrendingCard extends LitElement {
     const repos = (state.attributes.repos ?? []) as Array<Record<string, any>>;
     const local = filterRepos(repos, topic);
     if (local.length >= 3) {
+      this._seq++;
       this._search = null;
       return;
     }

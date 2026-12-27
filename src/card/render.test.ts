@@ -41,14 +41,17 @@ const SEARCH_RESPONSE = {
   },
 };
 
-function makeHass(callService: any = vi.fn(async () => SEARCH_RESPONSE)) {
-  const state = (repos: any[]) => ({
+function makeHass(
+  callService: any = vi.fn(async () => SEARCH_RESPONSE),
+  dailyRepos: any[] = DAILY_REPOS,
+) {
+  const state = (repos: any[]): { state: string; attributes: Record<string, unknown> } => ({
     state: "ok",
     attributes: { repos, count: repos.length, stale: false, updated: "2026-12-12T20:00:00+00:00" },
   });
   const hass = {
     states: {
-      "sensor.github_trending_daily": state(DAILY_REPOS),
+      "sensor.github_trending_daily": state(dailyRepos),
       "sensor.github_trending_weekly": state(WEEKLY_REPOS),
       "sensor.github_trending_monthly": state(MONTHLY_REPOS),
     },
@@ -193,6 +196,23 @@ describe("github-trending-card", () => {
     );
   });
 
+  it("does not bypass the debounce on hass ticks and does not duplicate calls", async () => {
+    vi.useFakeTimers();
+    const { card, callService } = await mount();
+    typeInto(card, "home-assistant");
+    await settle(card);
+
+    card.hass = makeHass(callService).hass;
+    await settle(card);
+    await vi.advanceTimersByTimeAsync(399);
+    await settle(card);
+    expect(callService).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+    await settle(card);
+    expect(callService).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps raw input text while typing", async () => {
     vi.useFakeTimers();
     const { card } = await mount();
@@ -264,6 +284,80 @@ describe("github-trending-card", () => {
     await settle(card);
     expect(card.shadowRoot.textContent).not.toContain("old/result");
     expect(card.shadowRoot.textContent).toContain("new/result");
+  });
+
+  it("drops an in-flight search when local matches become 3+", async () => {
+    const resolvers: Array<(value: any) => void> = [];
+    const callService = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const { card } = await mount({ callService });
+    clickChip(card, "#Home Assistant");
+    await settle(card);
+    expect(resolvers.length).toBe(1);
+
+    const localHaRepos = [1, 2, 3].map((n) => ({
+      repo: `local/ha-${n}`,
+      stars: n,
+      today: null,
+      lang: null,
+      desc: null,
+      topics: ["home-assistant"],
+    }));
+    card.hass = makeHass(callService, localHaRepos).hass;
+    await settle(card);
+    expect(card.shadowRoot.textContent).toContain("local/ha-1");
+    expect(card.shadowRoot.textContent).not.toContain("GitHub Search results");
+
+    resolvers[0]({
+      response: {
+        repos: [
+          {
+            repo: "search/late",
+            stars: 1,
+            today: null,
+            lang: null,
+            desc: null,
+            topics: ["home-assistant"],
+          },
+        ],
+        window_used: "daily",
+        updated: "2026-12-12T20:00:00+00:00",
+      },
+    });
+    await settle(card);
+    expect(card._search).toBeNull();
+    expect(card.shadowRoot.textContent).not.toContain("GitHub Search results");
+    expect(card.shadowRoot.textContent).not.toContain("search/late");
+  });
+
+  it("does not search when the active window state is unavailable or unknown", async () => {
+    const { card, callService } = await mount();
+    clickChip(card, "#AI");
+    await settle(card);
+    expect(callService).not.toHaveBeenCalled();
+
+    const unavailableHass = makeHass(callService).hass;
+    unavailableHass.states["sensor.github_trending_daily"] = {
+      state: "unavailable",
+      attributes: {},
+    };
+    card.hass = unavailableHass;
+    await settle(card);
+    expect(card.shadowRoot.textContent).toContain("No data yet for Yesterday");
+    expect(callService).not.toHaveBeenCalled();
+
+    const unknownHass = makeHass(callService).hass;
+    unknownHass.states["sensor.github_trending_daily"] = {
+      state: "unknown",
+      attributes: {},
+    };
+    card.hass = unknownHass;
+    await settle(card);
+    expect(callService).not.toHaveBeenCalled();
   });
 
   it("shows searching and error states", async () => {
