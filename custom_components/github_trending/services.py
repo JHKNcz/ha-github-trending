@@ -46,7 +46,7 @@ def search_query(topic: str, window: str, now: datetime | None = None) -> str:
     """Build the GitHub Search query for a topic and time window."""
     base = now or datetime.now(UTC)
     start = (base - timedelta(days=_WINDOW_DAYS[window])).date().isoformat()
-    return f"topic:{topic} created:>={start}"
+    return f"topic:{topic} pushed:>={start}"
 
 
 def topic_search_url(

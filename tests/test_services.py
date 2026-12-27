@@ -60,6 +60,15 @@ async def test_http_error_raises_home_assistant_error(hass, aioclient_mock, setu
         await hass.services.async_call(DOMAIN, "search_topic", {"topic": "ai"}, blocking=True, return_response=True)
 
 
+def test_search_query_filters_recently_pushed_and_sorts_by_stars():
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
+    assert sv.search_query("lidar", "daily", now) == "topic:lidar pushed:>=2026-12-26"
+    assert sv.search_query("lidar", "weekly", now) == "topic:lidar pushed:>=2026-12-20"
+    assert sv.search_query("lidar", "monthly", now) == "topic:lidar pushed:>=2026-11-27"
+
+
 def test_normalisation():
     assert sv.normalize_topic("  #Home Assistant ") == "home-assistant"
     assert sv.normalize_topic("ai--agents!") == "ai-agents"
