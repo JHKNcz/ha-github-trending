@@ -31,6 +31,7 @@ async def test_unload_removes_entities(hass, setup_integration):
     assert await hass.config_entries.async_unload(setup_integration.entry_id)
 
     assert setup_integration.state is ConfigEntryState.NOT_LOADED
+    assert setup_integration.update_listeners == []
     state = hass.states.get("sensor.github_trending_daily")
     # HA may leave a restored placeholder behind; it must not carry data.
     assert state is None or state.state == STATE_UNAVAILABLE

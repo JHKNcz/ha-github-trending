@@ -93,3 +93,75 @@ async def test_options_change_applies_after_reload(
     assert coordinator.update_interval == timedelta(hours=1)
     assert coordinator.count == 3
     assert hass.states.get("sensor.github_trending_daily").attributes["count"] == 3
+
+
+async def test_options_flow_reloads_entry_automatically(hass, setup_integration):
+    from datetime import timedelta
+
+    from homeassistant.data_entry_flow import FlowResultType
+
+    from custom_components.github_trending.const import (
+        CONF_COUNT,
+        CONF_GITHUB_TOKEN,
+        CONF_INTERVAL_HOURS,
+    )
+
+    old_coordinator = setup_integration.runtime_data
+    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_COUNT: 10,
+            CONF_INTERVAL_HOURS: 3,
+            CONF_GITHUB_TOKEN: "test-token",
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    coordinator = setup_integration.runtime_data
+    assert coordinator is not old_coordinator
+    assert coordinator.update_interval == timedelta(hours=3)
+    assert coordinator.token == "test-token"
+    state = hass.states.get("sensor.github_trending_daily")
+    assert state.state == "owner/repo0"
+    assert "error" not in state.attributes
+    assert len(setup_integration.update_listeners) == 1
+
+    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_COUNT: 10,
+            CONF_INTERVAL_HOURS: 1,
+            CONF_GITHUB_TOKEN: "test-token",
+        },
+    )
+    await hass.async_block_till_done()
+    assert setup_integration.runtime_data.update_interval == timedelta(hours=1)
+    assert len(setup_integration.update_listeners) == 1
+
+
+async def test_options_flow_count_change_reloads_with_new_batch(
+    hass, setup_integration, mock_topics_search
+):
+    from homeassistant.data_entry_flow import FlowResultType
+
+    from custom_components.github_trending.const import (
+        CONF_COUNT,
+        CONF_INTERVAL_HOURS,
+    )
+
+    mock_topics_search([f"owner/repo{i}" for i in range(3)], {"owner/repo0": ["ai"]})
+    result = await hass.config_entries.options.async_init(setup_integration.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_COUNT: 3, CONF_INTERVAL_HOURS: 6},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    assert setup_integration.runtime_data.count == 3
+    state = hass.states.get("sensor.github_trending_daily")
+    assert state.attributes["count"] == 3
+    assert state.attributes["repos"][0]["topics"] == ["ai"]

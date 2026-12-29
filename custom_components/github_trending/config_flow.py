@@ -80,7 +80,7 @@ class GitHubTrendingConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class GitHubTrendingOptionsFlow(OptionsFlow):
-    """Change count and interval without removing the entry."""
+    """Change repositories per window, interval and the optional GitHub token."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
