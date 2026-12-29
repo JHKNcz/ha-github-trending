@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Fix: changing options (repositories per window, update interval, GitHub token)
+  now reloads the config entry so the new settings take effect immediately.
+
 ## 0.2.0
 
 - Card: topic filter with chips (`AI` and `Home Assistant` presets, then up to
