@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Fix: removing the integration and adding it again without restarting Home
+  Assistant no longer fails; the static card path is registered once per Home
+  Assistant run and the card URL is added on setup when missing.
+
 ## 0.2.1
 
 - Fix: changing options (repositories per window, update interval, GitHub token)
