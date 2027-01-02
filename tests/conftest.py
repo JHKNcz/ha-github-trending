@@ -1,7 +1,7 @@
 """Shared fixtures: trending pages, a faked frontend, a set-up integration."""
 
 import pytest
-from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -27,7 +27,7 @@ async def setup_frontend_dependencies(hass):
     """http must be real (the card is served through it); frontend cannot build."""
     assert await async_setup_component(hass, "http", {})
     hass.config.components.add("frontend")
-    hass.data.setdefault(DATA_EXTRA_MODULE_URL, set())
+    hass.data.setdefault(DATA_EXTRA_MODULE_URL, UrlManager(lambda *_: None, []))
 
 
 def _article(index: int, *, today: int | None, desc: str) -> str:

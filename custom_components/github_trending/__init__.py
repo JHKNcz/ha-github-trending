@@ -25,21 +25,29 @@ CARD_URL = f"{FRONTEND_PATH}?v={VERSION}"
 DATA_FRONTEND_REGISTERED = f"{DOMAIN}_frontend_registered"
 
 
+def _card_url_registered(hass: HomeAssistant) -> bool:
+    """Return whether the card module URL is loaded in the frontend."""
+    manager = hass.data.get(DATA_EXTRA_MODULE_URL)
+    if manager is None:
+        return False
+    return CARD_URL in manager.urls
+
+
 async def _async_register_frontend(hass: HomeAssistant) -> None:
     """Serve the bundled card and load it once per HA run."""
-    if hass.data.get(DATA_FRONTEND_REGISTERED):
-        return
-    await hass.http.async_register_static_paths(
-        [
-            StaticPathConfig(
-                FRONTEND_PATH,
-                str(pathlib.Path(__file__).parent / "frontend" / CARD_FILE),
-                False,
-            )
-        ]
-    )
-    add_extra_js_url(hass, CARD_URL)
-    hass.data[DATA_FRONTEND_REGISTERED] = True
+    if not hass.data.get(DATA_FRONTEND_REGISTERED):
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    FRONTEND_PATH,
+                    str(pathlib.Path(__file__).parent / "frontend" / CARD_FILE),
+                    False,
+                )
+            ]
+        )
+        hass.data[DATA_FRONTEND_REGISTERED] = True
+    if not _card_url_registered(hass):
+        add_extra_js_url(hass, CARD_URL)
 
 
 async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -69,8 +77,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Drop the service and frontend resource when the integration is removed."""
+    """Drop the service and card URL; keep the static path registered for this run."""
     await async_unload_services(hass)
-    if CARD_URL in hass.data.get(DATA_EXTRA_MODULE_URL, set()):
+    if _card_url_registered(hass):
         remove_extra_js_url(hass, CARD_URL)
-    hass.data.pop(DATA_FRONTEND_REGISTERED, None)
